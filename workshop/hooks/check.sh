@@ -26,6 +26,16 @@ if [ "$mode" = plan ]; then
   exit 0
 fi
 
+# 前回の検証からファイルが何も変わっていなければ、同じ結果になるので検証しない
+# （AIがファイルを読んだだけのときなど）。
+state=''
+if [ -n "$tool" ]; then
+  state=$({ git status --porcelain=v1 -uall; git diff HEAD; git ls-files -o --exclude-standard -z | xargs -0 cat 2>/dev/null; } | sha1sum | cut -d' ' -f1)
+  if [ -f storage/.workshop-check.state ] && [ "$(cat storage/.workshop-check.state)" = "$state" ]; then
+    exit 0
+  fi
+fi
+
 echo '編集後の検証: composer check' >&2
 mkdir -p storage
 log=$(mktemp storage/.workshop-check.XXXXXX)
@@ -48,6 +58,22 @@ status=0
 } </dev/null >"$log" 2>&1
 mv "$log" storage/workshop-check.log
 trap - EXIT
+[ -z "$state" ] || printf '%s' "$state" > storage/.workshop-check.state
+
+if [ "$status" -ne 0 ] && [ "$tool" = codex ]; then
+  # Codex は終了コード2を受け取ると、AIが実行したコマンドの結果を「Blocked by hook」に置き換える。
+  # それではAIがファイルを読めなくなるので、失敗も決まった形（JSON）で知らせ、終了コード0で返す。
+  EVENT="$event" php -r '
+    $log = (string) file_get_contents("storage/workshop-check.log");
+    if (mb_strlen($log) > 4000) {
+      $log = "…（前半は省略）\n" . mb_substr($log, -4000);
+    }
+    echo json_encode(["hookSpecificOutput" => [
+      "hookEventName" => getenv("EVENT"),
+      "additionalContext" => "編集後の検証フックで、作業用DBの更新と composer check を実行し、不合格でした。DBの更新とテストはこのフックが行うので、自分で実行し直す必要はありません。実行ログ（storage/workshop-check.log）の末尾:\n" . $log,
+    ]], JSON_UNESCAPED_UNICODE), PHP_EOL;'
+  exit 0
+fi
 
 if [ "$status" -ne 0 ]; then
   # 失敗は、AIに読ませるためにエラー出力へ出して終了コード2で返す。
