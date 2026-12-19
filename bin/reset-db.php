@@ -8,6 +8,18 @@ date_default_timezone_set('Asia/Tokyo');
 $pdo = db();
 if (
     in_array('--if-empty', $argv, true) &&
+    query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'products'")->fetchColumn()
+) {
+    $updated = query(
+        "UPDATE products SET tax_class = 'お酒', revision = revision + 1
+         WHERE name = '香川の地酒（720ml）' AND category = '地酒' AND tax_class = '食品'",
+    );
+    if ($updated->rowCount()) {
+        echo "香川の地酒（720ml）の税区分を「お酒」に修正しました。\n";
+    }
+}
+if (
+    in_array('--if-empty', $argv, true) &&
     query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'orders'")->fetchColumn()
 ) {
     if (!query(
