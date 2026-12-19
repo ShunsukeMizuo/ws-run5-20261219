@@ -16,5 +16,5 @@ parameters:
             message: '#^Variable \$title might not be defined\.$#'
             path: templates/header.php
         -
-            message: '#^Variable \$(confirmation|noteHtml) might not be defined\.$#'
+            message: '#^Variable \$confirmation might not be defined\.$#'
             path: templates/order-confirmation.php

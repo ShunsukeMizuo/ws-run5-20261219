@@ -10,7 +10,6 @@ $confirmation = $order === null ? null : orderConfirmation((int) $member['id'], 
 if ($confirmation === null) {
     failPage(404, '注文が見つかりません。');
 }
-$noteHtml = orderNoteHtml($confirmation['delivery_note'], $order);
 
 pageStart('注文詳細');
 ?>

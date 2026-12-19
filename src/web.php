@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/html.php';
 require_once __DIR__ . '/catalog.php';
 require_once __DIR__ . '/pricing.php';
 date_default_timezone_set('Asia/Tokyo');
@@ -28,11 +29,6 @@ set_exception_handler(static function (Throwable $error): void {
     error_log((string) $error);
     failPage(500, '処理を完了できませんでした。時間をおいてもう一度お試しください。');
 });
-
-function h(mixed $value): string
-{
-    return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-}
 
 function input(array $source, string $key): string
 {
@@ -109,7 +105,7 @@ function requireMember(bool $staff = false): array
 function signIn(int $id, string $passwordHash): void
 {
     if (isset($_SESSION['member_id']) && $_SESSION['member_id'] !== $id) {
-        unset($_SESSION['cart'], $_SESSION['gift_wrap']);
+        unset($_SESSION['cart'], $_SESSION['gift_wrap'], $_SESSION['coupon_code']);
     }
     session_regenerate_id(true);
     unset($_SESSION['csrf'], $_SESSION['checkout']);
@@ -134,11 +130,6 @@ function failPage(int $code, string $message): never
     echo '<h1>お知らせ</h1><p role="alert">' . h($message) . '</p><a href="/">商品一覧に戻る</a>';
     pageEnd();
     exit();
-}
-
-function yen(int $amount): string
-{
-    return '¥' . number_format($amount);
 }
 
 function pageLinks(string $path, int $page, int $pages, array $params = []): void
