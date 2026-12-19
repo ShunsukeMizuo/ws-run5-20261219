@@ -21,7 +21,11 @@ docker compose exec shop bash bin/setup.sh
 
 - 会員A〜Cは `member-a@example.test`、`member-b@example.test`、`member-c@example.test` でログインできます。3人の研修用パスワードは `Workshop-demo-2026` です。
 - 店舗管理のメールアドレスは `staff@example.test` です。パスワードは初期化時に作成されます。Codespacesでは `cat storage/staff-password`、手元では `docker compose exec shop cat storage/staff-password` で確認できます。
-- テストを実行するには、Codespacesで `vendor/bin/phpunit tests`、手元で `docker compose exec shop vendor/bin/phpunit tests` を使います。
+- テストと静的解析を実行するには、Codespacesで `composer check`、手元で `docker compose exec shop composer check` を使います。
+
+## 演習の途中で終了ブランチに合流したとき
+
+終了状態を取り込んだら、`bash bin/setup.sh` を実行します。手元のDocker環境では `docker compose exec shop bash bin/setup.sh` です。既存の注文を残してデータベースに包装料の列を追加し、見本の地酒の税区分を更新します。
 
 ## 初期データに戻す
 

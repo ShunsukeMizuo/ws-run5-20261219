@@ -8,36 +8,15 @@ date_default_timezone_set('Asia/Tokyo');
 $pdo = db();
 if (
     in_array('--if-empty', $argv, true) &&
-    query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'products'")->fetchColumn()
-) {
-    $updated = query(
-        "UPDATE products SET tax_class = 'お酒', revision = revision + 1
-         WHERE name = '香川の地酒（720ml）' AND category = '地酒' AND tax_class = '食品'",
-    );
-    if ($updated->rowCount()) {
-        echo "香川の地酒（720ml）の税区分を「お酒」に修正しました。\n";
-    }
-}
-if (
-    in_array('--if-empty', $argv, true) &&
-    query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'orders'")->fetchColumn()
-) {
-    if (!query(
-        "SELECT COUNT(*) FROM information_schema.columns
-         WHERE table_schema = DATABASE() AND table_name = 'orders' AND column_name = 'gift_fee'",
-    )->fetchColumn()) {
-        $pdo->exec('ALTER TABLE orders ADD COLUMN gift_fee INT UNSIGNED NOT NULL DEFAULT 0 AFTER shipping');
-        echo "注文に包装料の列を追加しました。\n";
-    }
-    exit("注文テーブルを確認しました。\n");
-}
-if (
-    in_array('--if-empty', $argv, true) &&
     query(
         "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'members'",
     )->fetchColumn() &&
     query('SELECT COUNT(*) FROM members WHERE is_staff = 1')->fetchColumn()
 ) {
+    // 既存の店舗にも包装料の列を追加する。過去の注文の包装料は0円。
+    $pdo->exec('ALTER TABLE orders ADD COLUMN IF NOT EXISTS gift_fee INT UNSIGNED NOT NULL DEFAULT 0');
+    // 第2部で作った注文を残し、見本の地酒の登録ミスだけを訂正する。
+    query("UPDATE products SET tax_class='お酒', revision=revision+1 WHERE id=7 AND name='香川の地酒（720ml）' AND tax_class='食品'");
     exit("初期データを確認しました。\n");
 }
 $passfile = storageDir() . '/staff-password';

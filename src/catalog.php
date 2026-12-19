@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+const MAX_QUANTITY_PER_PRODUCT = 10;
 const CATEGORIES = ['麺類', '調味料', '菓子', '地酒', '工芸', '詰め合わせ'];
 const TAX_CLASSES = ['食品', 'お酒', '雑貨'];
 const PHOTO_KEYS = ['dry', 'fresh', 'oil', 'soy', 'sugar', 'sake', 'fan', 'gloves', 'chopsticks'];
