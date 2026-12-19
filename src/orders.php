@@ -24,7 +24,7 @@ function cartSignature(array $rows): string
 {
     $lines = [];
     foreach ($rows as $row) {
-        $lines[] = [$row['id'], $row['unit'], $row['quantity'], $row['tax_class']];
+        $lines[] = [$row['id'], $row['unit'], $row['quantity'], $row['tax_class'], (bool) $row['chilled']];
     }
     return hash('sha256', serialize($lines));
 }
@@ -64,10 +64,10 @@ function createOrder(
         $reference = dummyPayment($key, $total);
         query(
             'INSERT INTO orders (member_id,checkout_key,payment_reference,ordered_at,address,delivery_date,note,
-                subtotal,shipping,gift_fee,coupon_code,discount) VALUES (?,?,?,NOW(),?,?,?,?,?,?,?,?)',
+                subtotal,shipping,cold_fee,gift_fee,coupon_code,discount) VALUES (?,?,?,NOW(),?,?,?,?,?,?,?,?,?)',
             [
                 $member, $key, $reference, $address, $date ?: null, $note,
-                $price['subtotal'], $price['shipping'], $price['gift_fee'],
+                $price['subtotal'], $price['shipping'], $price['cold_fee'], $price['gift_fee'],
                 $couponCode === '' ? null : $couponCode, $price['discount'],
             ],
         );
