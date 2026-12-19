@@ -36,6 +36,7 @@ function createOrder(
     string $address,
     string $date,
     string $note,
+    bool $giftWrap = false,
 ): int {
     $pdo = db();
     $pdo->beginTransaction();
@@ -45,20 +46,19 @@ function createOrder(
         if (!$rows || count($rows) !== count($cart) || !hash_equals($quote, cartSignature($rows))) {
             throw new DomainException('カートの内容または価格が変わりました。金額を確認してください。');
         }
-        $subtotal = 0;
         foreach ($rows as $row) {
             if ($row['stock'] < $row['quantity']) {
                 throw new DomainException(
                     $row['name'] . 'の在庫が足りません。カートで数量を変更してください。',
                 );
             }
-            $subtotal += $row['unit'] * $row['quantity'];
         }
-        $shipping = shippingFee($subtotal);
-        $reference = dummyPayment($key, $subtotal + $shipping);
+        $amounts = cartAmounts($rows, $giftWrap);
+        $total = orderTotal($amounts);
+        $reference = dummyPayment($key, $total);
         query(
-            'INSERT INTO orders (member_id,checkout_key,payment_reference,ordered_at,address,delivery_date,note,subtotal,shipping) VALUES (?,?,?,NOW(),?,?,?,?,?)',
-            [$member, $key, $reference, $address, $date ?: null, $note, $subtotal, $shipping],
+            'INSERT INTO orders (member_id,checkout_key,payment_reference,ordered_at,address,delivery_date,note,subtotal,shipping,gift_fee) VALUES (?,?,?,NOW(),?,?,?,?,?,?)',
+            [$member, $key, $reference, $address, $date ?: null, $note, $amounts['subtotal'], $amounts['shipping'], $amounts['gift_fee']],
         );
         $id = (int) $pdo->lastInsertId();
         foreach ($rows as $row) {
@@ -74,8 +74,10 @@ function createOrder(
         $receipt = storageDir() . '/order-' . $id . '-' . $key . '.txt';
         $mail =
             "ご注文ありがとうございます。\n注文番号 $id\nお支払い合計 " .
-            ($subtotal + $shipping) .
-            " 円\n決済方法：研修用ダミー決済\n";
+            $total .
+            " 円\n" .
+            ($giftWrap ? "お歳暮用のし付きギフト包装料 " . $amounts['gift_fee'] . " 円（税込）\n" : '') .
+            "決済方法：研修用ダミー決済\n";
         if (file_put_contents($receipt, $mail, LOCK_EX) !== strlen($mail)) {
             throw new RuntimeException('注文控えを保存できません。');
         }

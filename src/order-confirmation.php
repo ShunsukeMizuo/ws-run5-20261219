@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/pricing.php';
 
 function orderConfirmation(int $viewerId, array $order): ?array
 {
@@ -9,7 +10,7 @@ function orderConfirmation(int $viewerId, array $order): ?array
 
     return [
         'order' => $order,
-        'total' => $order['subtotal'] + $order['shipping'],
+        'total' => orderTotal($order),
         'delivery_note' => $order['note'],
     ];
 }

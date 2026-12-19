@@ -8,6 +8,19 @@ date_default_timezone_set('Asia/Tokyo');
 $pdo = db();
 if (
     in_array('--if-empty', $argv, true) &&
+    query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'orders'")->fetchColumn()
+) {
+    if (!query(
+        "SELECT COUNT(*) FROM information_schema.columns
+         WHERE table_schema = DATABASE() AND table_name = 'orders' AND column_name = 'gift_fee'",
+    )->fetchColumn()) {
+        $pdo->exec('ALTER TABLE orders ADD COLUMN gift_fee INT UNSIGNED NOT NULL DEFAULT 0 AFTER shipping');
+        echo "注文に包装料の列を追加しました。\n";
+    }
+    exit("注文テーブルを確認しました。\n");
+}
+if (
+    in_array('--if-empty', $argv, true) &&
     query(
         "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'members'",
     )->fetchColumn() &&
