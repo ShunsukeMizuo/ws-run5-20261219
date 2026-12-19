@@ -99,7 +99,10 @@ pageStart('注文手続き');
             <p>クーポン（<?= h($couponCode) ?>） <b>−<?= yen($price['discount']) ?></b></p>
             <p>値引き後の商品合計 <b><?= yen($price['net']) ?></b></p>
         <?php endif; ?>
-        <p>送料 <b><?= yen($price['shipping']) ?></b></p>
+        <p>通常送料 <b><?= yen($price['shipping']) ?></b></p>
+        <?php if (!empty($price['cold_fee'])): ?>
+            <p>クール便料金 <b><?= yen((int) $price['cold_fee']) ?></b></p>
+        <?php endif; ?>
         <p>のし付きギフト包装 <b><?= yen($price['gift_fee']) ?></b></p>
         <p>お支払い合計 <strong><?= yen($price['total']) ?></strong></p>
     </section>

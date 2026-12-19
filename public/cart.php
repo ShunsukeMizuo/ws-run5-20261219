@@ -91,13 +91,16 @@ pageStart('カート');
             <p role="status">値引き後の商品合計が5,000円を下回るため、送料がかかります。</p>
         <?php endif; ?>
     <?php endif; ?>
-    <p>送料 <b><?= yen($price['shipping']) ?></b></p>
+    <p>通常送料 <b><?= yen($price['shipping']) ?></b></p>
+    <?php if (!empty($price['cold_fee'])): ?>
+        <p>クール便料金 <b><?= yen((int) $price['cold_fee']) ?></b></p>
+    <?php endif; ?>
     <?php if (!$price['shipping']): ?>
-        <p>送料無料です。</p>
+        <p>通常送料は無料です。</p>
     <?php elseif ($couponCode !== ''): ?>
-        <p>送料無料の基準まで値引き後の金額であと<?= yen(5000 - $price['net']) ?>です。</p>
+        <p>通常送料が無料になる基準まで値引き後の金額であと<?= yen(5000 - $price['net']) ?>です。</p>
     <?php else: ?>
-        <p>あと<?= yen(5000 - $price['net']) ?>で送料無料です。</p>
+        <p>あと<?= yen(5000 - $price['net']) ?>で通常送料が無料になります。</p>
     <?php endif; ?>
     <?php if ($price['gift_fee']): ?><p>のし付きギフト包装 <b><?= yen($price['gift_fee']) ?></b></p><?php endif; ?>
     <p>お支払い合計 <strong><?= yen($price['total']) ?></strong></p>

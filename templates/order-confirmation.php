@@ -14,7 +14,10 @@
     <?php if (!empty($order['coupon_code'])): ?>
         <p>クーポン（<?= h($order['coupon_code']) ?>） <b>−<?= yen((int) $order['discount']) ?></b></p>
     <?php endif; ?>
-    <p>送料 <b><?= yen((int) $order['shipping']) ?></b></p>
+    <p>通常送料 <b><?= yen((int) $order['shipping']) ?></b></p>
+    <?php if (!empty($order['cold_fee'])): ?>
+        <p>クール便料金 <b><?= yen((int) $order['cold_fee']) ?></b></p>
+    <?php endif; ?>
     <p>のし付きギフト包装 <b><?= yen((int) ($order['gift_fee'] ?? 0)) ?></b></p>
     <p>お支払い合計 <strong><?= yen($confirmation['total']) ?></strong></p>
 </section>
